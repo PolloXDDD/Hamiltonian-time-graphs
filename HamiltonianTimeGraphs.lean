@@ -1,6 +1,7 @@
 module
 
 public import HamiltonianTimeGraphs.Classification
+public import HamiltonianTimeGraphs.BasisChoice
 
 /-!
 # Hamiltonian time graphs

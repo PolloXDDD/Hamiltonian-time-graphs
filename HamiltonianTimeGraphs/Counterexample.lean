@@ -20,7 +20,7 @@ include h
 
 /-- With the prescribed four edges, all the hypotheses hold simultaneously. -/
 theorem witness : ∃ B, D.Canonical B ∧ g ∈ HP 6 ∧ Supported D.G g ∧ Expansion B g gc A := by
-  obtain ⟨B, hB, hsub⟩ := h.canonical
+  obtain ⟨B, hB, hsub⟩ := h.canonical (Or.inl rfl)
   exact ⟨B, hB, g_mem, h.base.symm ▸ g_supported,
     expansion_of_project (A_subset_seed.trans hsub) g_mem project⟩
 
@@ -40,7 +40,7 @@ theorem component_four :
   apply funext
   decide +kernel
 
-/-- The first block has value one rather than zero. -/
+/-- The first block has value one. -/
 theorem first_value : valueAt 0 (D.component A 1) = 1 := by
   rw [h.component_one, valueAt_T]
 
