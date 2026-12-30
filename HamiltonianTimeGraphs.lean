@@ -1,11 +1,11 @@
 module
 
-public import HamiltonianTimeGraphs.Counterexample
-public import HamiltonianTimeGraphs.Small
+public import HamiltonianTimeGraphs.Classification
 
 /-!
 # Hamiltonian time graphs
 
+* `TimeGraph.cancellation_iff` states the exact range of validity.
 * `TimeGraph.Filtration.theorem8` proves cancellation including block m.
 * `TimeGraph.Filtration.tail_eq_component` identifies the strict tail.
 * `TimeGraph.not_cancellation_six` refutes Conjecture 1 at order six.
