@@ -1,12 +1,12 @@
-# Cancelación en grafos temporales hamiltonianos
+# Cancellation in Hamiltonian time graphs
 
-La [conjetura 1 de Malay Dutta](https://arxiv.org/abs/0812.3214v2) se cumple para todos los grafos, enumeraciones y bases canónicas de orden $n$ **si y solo si $n\le 5$**. Para cada $n\ge 6$ hay un contraejemplo. El [teorema principal](HamiltonianTimeGraphs/Classification.lean) en Lean 4 es
+[Malay Dutta’s Conjecture 1](https://arxiv.org/abs/0812.3214v2) holds for every time graph of order $n$, every ordering of its missing edges, and every corresponding canonical basis **if and only if $n\le 5$**. For each $n\ge 6$, there is a counterexample. The [main theorem](HamiltonianTimeGraphs/Classification.lean) in Lean 4 reads
 
 ```lean
 theorem cancellation_iff (n : ℕ) : Cancellation n ↔ n ≤ 5
 ```
 
-El primer contraejemplo tiene $n=6$ y falla en $m=1$ y $m=3$. Para $m=1$ se obtiene
+The smallest counterexample has $n=6$. The strict tail sums the contributions from all later blocks. It is nonzero at both $m=1$ and $m=3$. At $m=1$ we get
 
 $$
 f^{(1)}(e_1)=1,\qquad
@@ -14,17 +14,17 @@ f^{(1)}(e_1)=1,\qquad
 \sum_{i\ge 1}f^{(i)}(e_1)=1+1=0.
 $$
 
-El [teorema 8](HamiltonianTimeGraphs/Cancellation.lean) sigue siendo válido. En $\mathbb F_2$ implica exactamente la identidad
+[Theorem 8](HamiltonianTimeGraphs/Cancellation.lean) still holds. Over $\mathbb F_2$, it gives the identity
 
 $$
 \sum_{i>m} f^{(i)}(e_m)=f^{(m)}(e_m).
 $$
 
-Incluso si se anulan todas las filas prohibidas de $g$, ambos lados pueden valer uno.
+Even when every forbidden row of $g$ vanishes, both sides can equal one.
 
-## Comprobar la prueba
+## Verifying the proof
 
-Con [Elan](https://github.com/leanprover/elan) instalado, ejecuta estos comandos desde la raíz del repositorio. El proyecto fija Lean y Mathlib en la versión 4.37.1.
+The project pins both Lean and Mathlib to version 4.37.1. With [Elan](https://github.com/leanprover/elan) installed, run the following commands from the repository root.
 
 ```sh
 lake exe cache get
@@ -33,24 +33,24 @@ lake env lean Audit.lean
 lake env leanchecker -v HamiltonianTimeGraphs
 ```
 
-[Audit.lean](Audit.lean) muestra los enunciados y los axiomas de los resultados centrales. Solo aparecen `propext`, `Classical.choice` y `Quot.sound`. Las comprobaciones finitas usan el núcleo de Lean. Para volver a comprobar también las dependencias en un entorno vacío se puede ejecutar `lake env leanchecker --fresh HamiltonianTimeGraphs`.
+[Audit.lean](Audit.lean) prints the main theorem statements and the axioms they depend on. The only axioms are `propext`, `Classical.choice`, and `Quot.sound`. The Lean kernel verifies the finite computations. To recheck the project and its dependencies in an empty environment, run `lake env leanchecker --fresh HamiltonianTimeGraphs`.
 
-## Qué se formalizó
+## What the formalization covers
 
-Se siguen las secciones 3 y 4 de [Dutta, arXiv:0812.3214v2, pp. 3–7](https://arxiv.org/pdf/0812.3214v2#page=3). En el código y en el ejemplo, vértices y tiempos empiezan en cero. Los índices de las aristas del complemento empiezan en uno.
+The formalization follows Sections 3 and 4 of [Dutta, arXiv:0812.3214v2, pp. 3–7](https://arxiv.org/pdf/0812.3214v2#page=3). Both the code and the example number vertices and time steps from zero. The enumeration of missing edges starts at one.
 
-- [`Basic.lean`](HamiltonianTimeGraphs/Basic.lean) define una arista como $(a,b,t)$. Es incidente en $p$ cuando $p(t)=a$ y $p(t+1)=b$. Los triples $(a,a,t)$ son coordenadas siempre nulas, por lo que omitirlos solo elimina bloques vacíos.
-- La incidencia simple es $T(p)$. La incidencia por pares es $T_P(p)(e,e')=T(p)(e)T(p)(e')$. El espacio $H_P^n$ es el generado por todas las $T_P(p)$ y la proyección es $P(g)(e)=g(e,e)$. El soporte exige $g(e,e')=0$ para **todo** $e\notin G$ y **todo** $e'$.
-- [`Filtration.lean`](HamiltonianTimeGraphs/Filtration.lean) exige que la lista enumere todo el complemento sin repeticiones. El nivel de $p$ es el primer $i$ tal que $G_i$ admite $p$.
-- [`Basis.lean`](HamiltonianTimeGraphs/Basis.lean) exige independencia lineal y que cada prefijo genere $H^n(G_i)$. Los índices de la base son las propias permutaciones. Como los escalares son cero o uno, basta dar el conjunto $A$ de índices con coeficiente uno.
+- [`Basic.lean`](HamiltonianTimeGraphs/Basic.lean) defines an edge as a triple $(a,b,t)$. A permutation $p$ uses this edge when $p(t)=a$ and $p(t+1)=b$. The coordinates for triples $(a,a,t)$ are always zero, so omitting them only removes empty blocks.
+- The edge-incidence vector is $T(p)$. The pair-incidence vector is given by $T_P(p)(e,e')=T(p)(e)T(p)(e')$. The space $H_P^n$ is the span of all $T_P(p)$, and the diagonal projection is $P(g)(e)=g(e,e)$. The support condition requires $g(e,e')=0$ for **every** $e\notin G$ and **every** $e'$.
+- [`Filtration.lean`](HamiltonianTimeGraphs/Filtration.lean) requires the enumeration to list every missing edge exactly once. The level of $p$ is the smallest $i$ for which $G_i$ admits $p$.
+- [`Basis.lean`](HamiltonianTimeGraphs/Basis.lean) requires the basis vectors to be linearly independent. At each stage, the vectors chosen so far must span $H^n(G_i)$. The permutations themselves index the basis. Since each scalar is zero or one, it suffices to specify the set $A$ of indices with coefficient one.
 
-## Un contraejemplo que se puede revisar a mano
+## A counterexample you can check by hand
 
-### El grafo y el vector
+### The graph and the vector
 
-La tabla da los pares $(a,b)$ permitidos en cada tiempo. Son las 17 aristas de [`G`](HamiltonianTimeGraphs/ExampleData.lean).
+The table lists the allowed pairs $(a,b)$ at each time step. Together they give the 17 edges of [`G`](HamiltonianTimeGraphs/ExampleData.lean).
 
-| Tiempo | Pares permitidos |
+| Time | Allowed pairs |
 |---:|---|
 | 0 | $(1,2),(3,2),(4,2),(5,2)$ |
 | 1 | $(2,3),(2,5)$ |
@@ -58,40 +58,40 @@ La tabla da los pares $(a,b)$ permitidos en cada tiempo. Son las 17 aristas de [
 | 3 | $(3,0),(5,0)$ |
 | 4 | $(0,1),(0,3),(0,4),(0,5)$ |
 
-Se añaden primero
+Add the following four edges first, in order.
 
 $$
 e_1=(3,5,2),\quad e_2=(1,0,4),\quad
 e_3=(5,1,3),\quad e_4=(2,4,1).
 $$
 
-Las demás aristas del complemento pueden ir en cualquier orden. Una cadena como `423501` representa la permutación $(4,2,3,5,0,1)$. Sea $Y$ el conjunto de estas diez permutaciones y sea $g=\sum_{p\in Y}T_P(p)$.
+The remaining missing edges can appear in any order. A string such as `423501` represents the permutation $(4,2,3,5,0,1)$. Let $Y$ be the set of ten permutations below and let $g=\sum_{p\in Y}T_P(p)$.
 
 ```text
 124305  124503  324105  324501  325104
 423105  425103  523104  524103  524301
 ```
 
-Solo dos aristas prohibidas aparecen en $Y$. Para cada una, la fila $g(e,\cdot)$ es la suma de los vectores $T(p)$ de la fila correspondiente en esta tabla.
+Only two forbidden edges occur in $Y$. For each such edge, the row $g(e,\cdot)$ is the sum of the vectors $T(p)$ for the permutations listed alongside it.
 
-| Arista prohibida | Permutaciones que la usan |
+| Forbidden edge | Permutations that use it |
 |---|---|
 | $(2,4,1)$ | `124305`, `124503`, `324105`, `324501`, `524103`, `524301` |
 | $(1,0,3)$ | `324105`, `325104`, `423105`, `425103`, `523104`, `524103` |
 
-En cada fila, la arista indicada aparece seis veces y las demás aristas utilizadas aparecen dos veces cada una. Esto prueba la cancelación de **toda** la fila. Por otra parte, $P(g)$ vale uno exactamente en
+In each row, the indicated edge occurs six times and every other edge used by those permutations occurs twice. All counts are even, so the **entire row** vanishes. The projection $P(g)$ equals one on exactly four edges.
 
 $$
 (3,2,0),\quad (5,2,0),\quad (0,3,4),\quad (0,5,4).
 $$
 
-### La base canónica y los coeficientes
+### The canonical basis and its coefficients
 
-En $G$ no hay ningún camino hamiltoniano. En $G_3$ la segunda posición tiene que ser 2, la tercera debe ser 3 o 5 y la cuarta debe ser 3 o 5. La única transición permitida entre estas dos últimas posiciones es $3\to5$. Al completar las posiciones restantes sin repetir vértices quedan exactamente `123504`, `423501` y `423510`. Los dos primeros ya aparecen en $G_1$. El tercero requiere $e_3$.
+The graph $G$ has no Hamiltonian path. In $G_3$, the second position must contain 2, and the third and fourth positions must each contain either 3 or 5. The only allowed transition between those two positions is $3\to5$. Filling the remaining positions without repeating vertices gives exactly the paths `123504`, `423501`, and `423510`. The first two already appear in $G_1$. The third requires $e_3$.
 
-La siguiente tabla da, en orden de incorporación, siete vectores de una [base canónica](HamiltonianTimeGraphs/ExampleBasis.lean). El pivote es una arista del camino que ningún camino de las filas anteriores utiliza. Esto prueba la independencia.
+The table lists seven vectors of a [canonical basis](HamiltonianTimeGraphs/ExampleBasis.lean) in the order in which they are added. Each pivot is an edge of the current path that no earlier path uses. This proves linear independence.
 
-| Bloque | Camino | Pivote | Coeficiente |
+| Block | Path | Pivot | Coefficient |
 |---:|---|---|---:|
 | 1 | `123504` | $(3,5,2)$ | 0 |
 | 1 | `423501` | $(0,1,4)$ | 1 |
@@ -101,40 +101,42 @@ La siguiente tabla da, en orden de incorporación, siete vectores de una [base c
 | 4 | `124503` | $(0,3,4)$ | 1 |
 | 4 | `124305` | $(0,5,4)$ | 1 |
 
-Antes del bloque 4 ya se han incluido todos los caminos disponibles. A partir de ahí se extiende el conjunto independiente, en cada etapa, con caminos admitidos por el grafo de esa etapa hasta generar su espacio. `Filtration.complete_basis` demuestra que existe una base completa con estos requisitos. Todos los coeficientes restantes son cero.
+Before block 4, the selection already includes every available path. From block 4 onward, extend the independent set at each stage with paths admitted by the current graph until their vectors span its space. `Filtration.complete_basis` proves that a full basis satisfying these requirements exists. All remaining coefficients are zero.
 
-Sea $A$ el conjunto de los seis caminos de coeficiente uno. La suma de sus vectores de incidencia vale uno exactamente en las cuatro aristas de $P(g)$ indicadas arriba. Por tanto
+Let $A$ be the set of six paths with coefficient one. The sum of their incidence vectors equals one on exactly the four edges listed above for $P(g)$. Hence
 
 $$
 P(g)=\sum_{p\in A}T(p),\qquad
 g_c=g-\sum_{p\in A}T_P(p),\qquad P(g_c)=0.
 $$
 
-La independencia garantiza que estos son los coeficientes de la expansión canónica. El [cálculo de los bloques](HamiltonianTimeGraphs/Counterexample.lean) da los dos fallos siguientes.
+Linear independence guarantees that these are the coefficients of the canonical expansion. The [block calculations](HamiltonianTimeGraphs/Counterexample.lean) show where cancellation fails. An active path is one with coefficient one.
 
-| $m$ | Camino activo del bloque $m$ que usa $e_m$ | Único camino activo posterior que usa $e_m$ | Suma estricta |
+| $m$ | Active path in block $m$ using $e_m$ | Only active path in a later block using $e_m$ | Strict tail |
 |---:|---|---|---:|
 | 1 | `423501` | `423510` | 1 |
 | 3 | `423510` | `324510` | 1 |
 
-En particular, $v(f^{(1)})=1$. El bloque 1 no es un ciclo.
+In particular, $v(f^{(1)})=1$, so block 1 is not a cycle.
 
-### Por qué importa la base
+### Why the choice of basis matters
 
-La condición $P(g_c)=0$ solo anula la diagonal. En el ejemplo, $g_c(e_1,e_3)=1$ cancela la contribución de `423510` a esa entrada de $g$.
+The condition $P(g_c)=0$ forces only the diagonal to vanish. In this example, $g_c(e_1,e_3)=1$ cancels the contribution of `423510` to that entry of $g$.
 
-La relación
+The identity
 
 $$
 T(324501)=T(423501)+T(423510)+T(324510)
 $$
 
-permite elegir `324501` en lugar de `324510` en el bloque 4, conservando el mismo pivote. Con esa elección, los cuatro coeficientes activos pertenecen al bloque 4. Entonces la suma estricta sí se anula para todo $m$, con el mismo $G$, $g$ y orden del complemento. [`BasisChoice.lean`](HamiltonianTimeGraphs/BasisChoice.lean) comprueba las dos elecciones. También muestra que, en la base inicial, el último bloque activo no admite un levantamiento soportado en $G$ porque $f^{(4)}(e_3)=1$.
+lets us choose `324501` in place of `324510` in block 4 while keeping the same pivot. With this choice, all four active paths belong to block 4. The strict tail then vanishes for every $m$, with the same graph $G$, vector $g$, and ordering of the missing edges.
 
-## Por qué el umbral es exacto
+[`BasisChoice.lean`](HamiltonianTimeGraphs/BasisChoice.lean) verifies both choices. It also shows that, in the original basis, the last active block has no lift supported on $G$ because $f^{(4)}(e_3)=1$.
 
-**Para $n\le5$**, fijada una arista de una permutación, se puede elegir una segunda arista del mismo camino (puede coincidir con la primera) de modo que ambas fijen todas las posiciones salvo, a lo sumo, una. La biyectividad determina la posición que falta. Si la primera arista está prohibida, esa entrada de la matriz $g$ aísla el coeficiente del camino en una expansión por incidencias de pares y lo fuerza a ser cero. Por tanto $P(g)\in H^n(G)$ y la independencia deja todos los coeficientes activos en el bloque cero. [`Small.lean`](HamiltonianTimeGraphs/Small.lean) prueba también que la condición $P(g)\in H^n(G)$ es suficiente en cualquier orden.
+## Why the threshold is exact
 
-**Para $n\ge6$**, se antepone un vértice obligatorio 0 y se incrementan en uno los tiempos y las etiquetas originales. La nueva primera arista queda determinada por el origen de la antigua primera arista. Esto define una [transformación lineal](HamiltonianTimeGraphs/Padding.lean) de las incidencias simples y por pares que conserva el soporte y conmuta con $P$. En [`PaddingBasis.lean`](HamiltonianTimeGraphs/PaddingBasis.lean) se añaden primero las aristas trasladadas del complemento. Así se conservan los bloques originales y se puede completar la base. Cada fallo se transporta al orden siguiente.
+**For $n\le5$**, fix any edge of a permutation. We can choose a second edge of the same path, possibly the first edge itself, so that the two edges determine all but at most one position. Bijectivity determines any remaining position. If the first edge is forbidden, the corresponding entry of the matrix $g$ isolates the path’s coefficient in a linear combination of pair-incidence vectors and forces it to be zero. Thus $P(g)\in H^n(G)$, and linear independence confines all nonzero coefficients to block zero. [`Small.lean`](HamiltonianTimeGraphs/Small.lean) also proves that $P(g)\in H^n(G)$ suffices for cancellation at any order.
 
-El resultado clasifica la cancelación propuesta. Por sí solo no decide la cuestión $\mathrm P$ frente a $\mathrm{NP}$.
+**For $n\ge6$**, start with the counterexample of order six. To increase the order by one, prepend a compulsory vertex 0 and increase the original time indices and vertex labels by one. The source of the original first edge determines the new first edge. This defines a [linear transformation](HamiltonianTimeGraphs/Padding.lean) on edge-incidence and pair-incidence vectors that preserves the support condition and commutes with $P$. In [`PaddingBasis.lean`](HamiltonianTimeGraphs/PaddingBasis.lean), the shifted missing edges are added first. This preserves the original blocks and allows the basis to be completed. Each counterexample therefore yields one of the next order.
+
+This result determines exactly when the proposed cancellation holds. It does not settle $\mathrm P$ versus $\mathrm{NP}$.
